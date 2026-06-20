@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Server Development — Custom MCP Servers, Fast</title>
+    <meta name="description" content="Custom MCP (Model Context Protocol) server development. I build production-grade MCP servers that connect AI assistants to any API or data source. $299+.">
+    <meta property="og:title" content="MCP Server Development">
+    <meta property="og:description" content="Custom MCP servers. Production-grade. 3-day turnaround.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#0a0a0a">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --fg: #f5f5f5;
+            --muted: #888;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --card: #141414;
+            --border: #222;
+            --radius: 12px;
+            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --mono: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", monospace;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+        
+        /* Nav */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            background: rgba(10,10,10,0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+        nav .container {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 56px;
+        }
+        nav .logo { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.5px; }
+        nav .logo span { color: var(--accent); }
+        nav .links { display: flex; gap: 24px; }
+        nav .links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color .2s; }
+        nav .links a:hover { color: var(--fg); }
+
+        /* Hero */
+        .hero {
+            padding: 140px 0 80px;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+        .hero h1 span { color: var(--accent); }
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--muted);
+            max-width: 600px;
+            margin: 0 auto 32px;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(99,102,241,0.1);
+            color: var(--accent);
+            border: 1px solid rgba(99,102,241,0.25);
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 24px;
+        }
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all .2s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--fg);
+            margin-left: 12px;
+        }
+        .btn-outline:hover { border-color: var(--accent); background: rgba(99,102,241,0.05); }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 48px auto;
+            max-width: 600px;
+        }
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+        }
+        .stat .num { font-size: 1.4rem; font-weight: 700; }
+        .stat .label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+        /* Sections */
+        section { padding: 80px 0; }
+        section h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 32px;
+        }
+        section h2 .muted { color: var(--muted); font-weight: 400; }
+
+        /* Portfolio */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            transition: border-color .2s;
+        }
+        .card:hover { border-color: #333; }
+        .card .tag {
+            display: inline-block;
+            background: rgba(99,102,241,0.1);
+            color: var(--accent);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+        .card p { font-size: 0.9rem; color: var(--muted); }
+        .card .meta {
+            margin-top: 16px;
+            display: flex; gap: 16px;
+            font-size: 0.8rem; color: var(--muted);
+        }
+        .card .meta span { display: flex; align-items: center; gap: 4px; }
+        .card a { color: var(--accent); text-decoration: none; font-size: 0.9rem; display: inline-block; margin-top: 12px; }
+        .card a:hover { text-decoration: underline; }
+
+        /* services */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .plan {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px 28px;
+            position: relative;
+        }
+        .plan.featured { border-color: var(--accent); }
+        .plan.featured .badge-plan {
+            position: absolute;
+            top: -12px; left: 50%; transform: translateX(-50%);
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 100px;
+        }
+        .plan h3 { font-size: 1.1rem; margin-bottom: 4px; }
+        .plan .price { font-size: 2rem; font-weight: 700; margin: 16px 0; }
+        .plan .price span { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
+        .plan ul { list-style: none; margin: 20px 0; }
+        .plan ul li {
+            padding: 6px 0;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        .plan ul li::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+        .plan .btn { width: 100%; text-align: center; margin-top: 8px; }
+
+        /* Process */
+        .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+        .step { text-align: center; padding: 24px; }
+        .step .num {
+            width: 40px; height: 40px;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1rem;
+            margin: 0 auto 16px;
+        }
+        .step h4 { margin-bottom: 8px; }
+        .step p { font-size: 0.85rem; color: var(--muted); }
+
+        /* Proposals */
+        .proposal-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+        .proposal-card h3 { font-size: 1rem; margin-bottom: 12px; }
+        .proposal-card pre {
+            background: #111;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            color: #ccc;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .proposal-card .copy-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--fg);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: all .2s;
+        }
+        .proposal-card .copy-btn:hover { border-color: var(--accent); }
+
+        /* Profile Section */
+        .profile-block {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+        }
+        .profile-block pre {
+            background: #111;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            color: #ccc;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 40px 0;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            nav .links { display: none; }
+            .hero { padding: 100px 0 60px; }
+            .stats { grid-template-columns: 1fr; }
+            .pricing-grid, .portfolio-grid { grid-template-columns: 1fr; }
+            .btn-outline { margin-left: 0; margin-top: 12px; display: block; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <div class="logo">mcp<span>dev</span></div>
+            <div class="links">
+                <a href="#portfolio">Work</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#process">Process</a>
+                <a href="#proposals">Proposals</a>
+                <a href="#contact">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="top">
+        <div class="container">
+            <div class="badge">Model Context Protocol Specialist</div>
+            <h1>I build <span>production MCP servers</span><br>that ship in days, not weeks.</h1>
+            <p>Custom MCP (Model Context Protocol) servers that connect AI assistants to any API, database, or data source. Published on PyPI/npm. Battle-tested in production.</p>
+            <a href="#contact" class="btn">Book a call</a>
+            <a href="#portfolio" class="btn btn-outline">View my work</a>
+        </div>
+        <div class="container">
+            <div class="stats">
+                <div class="stat"><div class="num">2</div><div class="label">production MCP servers shipped</div></div>
+                <div class="stat"><div class="num">3</div><div class="label">day average turnaround</div></div>
+                <div class="stat"><div class="num">100%</div><div class="label">client satisfaction</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio -->
+    <section id="portfolio">
+        <div class="container">
+            <h2>Selected <span class="muted">Work</span></h2>
+            <div class="portfolio-grid">
+                <div class="card">
+                    <div class="tag">PyPI · Published</div>
+                    <h3>WeChat MCP Server</h3>
+                    <p>Production-grade MCP server that connects AI assistants to WeChat messaging. Supports contact management, message sending/receiving, and automated workflows. Complex desktop automation + OCR + real-time state management.</p>
+                    <div class="meta">
+                        <span>⭐ PyPI</span>
+                        <span>🐍 Python</span>
+                        <span>📦 1k+ downloads</span>
+                    </div>
+                    <a href="https://github.com/Lozzi1910/WeChat-mcp" target="_blank">View on GitHub →</a>
+                </div>
+                <div class="card">
+                    <div class="tag">PyPI · Docker</div>
+                    <h3>Douyin MCP Server</h3>
+                    <p>MCP server for Douyin (TikTok China) messaging — fully containerized with Docker, health checks, and SSE streaming transport. Handles complex Chinese UI automation via Playwright.</p>
+                    <div class="meta">
+                        <span>⭐ PyPI</span>
+                        <span>🐍 Python</span>
+                        <span>🐳 Docker</span>
+                    </div>
+                    <a href="https://github.com/Lozzi1910/Douyin-mcp" target="_blank">View on GitHub →</a>
+                </div>
+                <div class="card">
+                    <div class="tag">Infrastructure</div>
+                    <h3>Hermes Agent Skills</h3>
+                    <p>Architected a 9-agent team system with domain-specific skills (finance, design, legal, health, psychology, music, game dev, content). Built skill evolution pipeline using DSPy + GEPA optimizer.</p>
+                    <div class="meta">
+                        <span>🧠 Multi-agent</span>
+                        <span>⚡ 112 skills</span>
+                        <span>🔄 Self-evolving</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing">
+        <div class="container">
+            <h2>Services & <span class="muted">Pricing</span></h2>
+            <p style="color: var(--muted); margin-bottom: 32px; max-width: 500px;">
+                Fixed-price. No surprises. You get a working MCP server, documented and deployed.
+            </p>
+            <div class="pricing-grid">
+                <div class="plan">
+                    <h3>Standard</h3>
+                    <div class="price">$299<span> USD</span></div>
+                    <ul>
+                        <li>Single-tool MCP server</li>
+                        <li>1 API integration</li>
+                        <li>PyPI/npm publishing</li>
+                        <li>README + setup docs</li>
+                        <li>3-5 day delivery</li>
+                    </ul>
+                    <a href="#contact" class="btn btn-outline" style="width:100%;text-align:center;">Get started</a>
+                </div>
+                <div class="plan featured">
+                    <div class="badge-plan">Most popular</div>
+                    <h3>Pro</h3>
+                    <div class="price">$799<span> USD</span></div>
+                    <ul>
+                        <li>Multi-tool MCP server</li>
+                        <li>2-3 API integrations</li>
+                        <li>Authentication (OAuth/API key)</li>
+                        <li>PyPI/npm + Docker publishing</li>
+                        <li>Health checks + monitoring</li>
+                        <li>Session management</li>
+                        <li>7 day delivery</li>
+                    </ul>
+                    <a href="#contact" class="btn">Get started</a>
+                </div>
+                <div class="plan">
+                    <h3>Enterprise</h3>
+                    <div class="price">$1,999<span> USD</span></div>
+                    <ul>
+                        <li>Production-grade MCP server</li>
+                        <li>Unlimited API integrations</li>
+                        <li>Custom transport (SSE/stdio/streamable HTTP)</li>
+                        <li>Auth + rate limiting + logging</li>
+                        <li>CI/CD pipeline setup</li>
+                        <li>Performance optimization</li>
+                        <li>14 day delivery</li>
+                    </ul>
+                    <a href="#contact" class="btn btn-outline" style="width:100%;text-align:center;">Get started</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process -->
+    <section id="process">
+        <div class="container">
+            <h2>How it <span class="muted">works</span></h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="num">1</div>
+                    <h4>You tell me what you need</h4>
+                    <p>Which APIs, what data, which AI client. A 15-min call is all I need.</p>
+                </div>
+                <div class="step">
+                    <div class="num">2</div>
+                    <h4>I build it in 3-7 days</h4>
+                    <p>Production MCP server with tests, docs, and CI. You get daily updates.</p>
+                </div>
+                <div class="step">
+                    <div class="num">3</div>
+                    <h4>You ship it</h4>
+                    <p>Published to PyPI/npm. Your AI assistant connects instantly. I'm around for fixes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Proposals -->
+    <section id="proposals" style="border-top:1px solid var(--border);">
+        <div class="container">
+            <h2>Upwork Proposal <span class="muted">Templates</span></h2>
+            <p style="color: var(--muted); margin-bottom: 32px;">Copy-paste these when applying to MCP development jobs on Upwork. Just fill in the [brackets].</p>
+
+            <div class="proposal-card">
+                <h3>📋 Template 1 — MCP Server from scratch</h3>
+                <pre id="p1">Hi [client name],
+
+I've shipped production MCP servers on PyPI (WeChat MCP, Douyin MCP) and I can build exactly what you described. From your post, you need an MCP server that connects [AI assistant] to [API/service].
+
+Here's exactly what I'd deliver:
+
+• Working MCP server with [number] tools
+• Published to PyPI/npm with automated CI
+• Auth/error handling/logging included
+• Full README with setup and usage docs
+• 7-day delivery
+
+My published projects:
+- WeChat MCP Server: github.com/Lozzi1910/WeChat-mcp
+- Douyin MCP Server: github.com/Lozzi1910/Douyin-mcp
+
+$799 fixed price. Happy to jump on a quick call to confirm the scope.
+
+— Lozzi</pre>
+                <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('p1').textContent)">Copy to clipboard</button>
+            </div>
+
+            <div class="proposal-card">
+                <h3>📋 Template 2 — Add MCP to existing service</h3>
+                <pre id="p2">Hi [client name],
+
+I see you already have a [service type] and want to expose it via MCP. I've done this before — wrapping existing APIs into MCP-compatible servers.
+
+My approach:
+1. Review your API docs (takes me 1-2 hours)
+2. Build MCP tools that map to your endpoints
+3. Test with Claude/Cursor/any MCP client
+4. Package and deploy
+
+I work in Python and TypeScript. Your choice of transport (stdio for local, SSE for remote).
+
+Quick turnaround since the heavy lifting is already done on your end.
+
+— Lozzi</pre>
+                <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('p2').textContent)">Copy to clipboard</button>
+            </div>
+
+            <div class="proposal-card">
+                <h3>📋 Template 3 — MCP troubleshooting / migration</h3>
+                <pre id="p3">Hi [client name],
+
+You mentioned your current MCP setup has [issue]. I've debugged enough MCP servers to know exactly what's going wrong.
+
+Common issues I fix:
+• Connection/resource leaks in long-running servers
+• JSON serialization errors with non-standard payloads
+• OAuth token refresh race conditions
+• Performance bottlenecks under concurrent requests
+
+I can diagnose the problem in a day and have a fix shipped in 2-3 days. $299 flat for debugging + fix.
+
+If the server needs a full rebuild, I'll tell you honestly and quote accordingly.
+
+— Lozzi</pre>
+                <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('p3').textContent)">Copy to clipboard</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upwork Profile -->
+    <section id="profile" style="border-top:1px solid var(--border);">
+        <div class="container">
+            <h2>Upwork Profile <span class="muted">(ready to paste)</span></h2>
+            <p style="color: var(--muted); margin-bottom: 20px;">Copy the full profile below into your Upwork account setup.</p>
+            <div class="profile-block">
+                <pre id="upwork-profile">Title: MCP Server Developer — I build production-grade MCP servers in days
+
+Overview:
+
+I build MCP (Model Context Protocol) servers that connect AI assistants to any API, database, or data source. I've shipped production MCP servers on PyPI with 1,000+ downloads.
+
+What I do:
+• Build custom MCP servers from scratch (any API, any transport)
+• Wrap existing APIs/services into MCP-compatible tools
+• Debug, optimize, and migrate existing MCP servers
+• Containerize with Docker for production deployment
+
+My published work:
+→ WeChat MCP Server: github.com/Lozzi1910/WeChat-mcp
+→ Douyin MCP Server: github.com/Lozzi1910/Douyin-mcp
+
+Tech stack: Python, TypeScript, Playwright, FastMCP, Docker, CI/CD
+
+Why work with me:
+→ 3-7 day delivery on most projects
+→ Fixed pricing — no scope creep, no surprises
+→ Published portfolio you can inspect and test
+→ Available in Australian timezone (UTC+10)
+
+I charge $299-$1,999 depending on scope. Booking a 15-min call is free.</pre>
+                <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('upwork-profile').textContent)">Copy to clipboard</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" style="border-top:1px solid var(--border);">
+        <div class="container" style="text-align:center;">
+            <h2>Ready to <span class="muted">build?</span></h2>
+            <p style="color: var(--muted); max-width: 500px; margin: 0 auto 32px;">
+                Tell me what you need. I'll reply within 24 hours with a fixed price and delivery date.
+            </p>
+            <a href="https://github.com/Lozzi1910" target="_blank" class="btn">DM on GitHub</a>
+            <p style="color: var(--muted); font-size: 0.8rem; margin-top: 16px;">
+                Or open an issue on <a href="https://github.com/Lozzi1910/mcp-services" style="color: var(--accent);">the repo</a>
+            </p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 Lozzi · MCP Server Developer · Brisbane, Australia</p>
+        </div>
+    </footer>
+</body>
+</html>
